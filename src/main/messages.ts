@@ -3,6 +3,7 @@ import {
   ContextFile,
   ContextFileSourceType,
   EditFormat,
+  EventScopeFilter,
   FileEdit,
   LogLevel,
   MessageRole,
@@ -284,13 +285,6 @@ export interface WriteToTerminalMessage extends Message {
 export const isWriteToTerminalMessage = (message: Message): message is WriteToTerminalMessage => {
   return message.action === 'write-to-terminal';
 };
-
-export interface EventScopeFilter {
-  all?: boolean;
-  baseDirs?: string[];
-  tasks?: Array<{ baseDir?: string; taskId: string }>;
-  taskDirs?: Array<{ baseDir?: string; taskDir: string }>;
-}
 
 export interface SubscribeEventsMessage extends Message {
   action: 'subscribe-events';

@@ -11,6 +11,7 @@ import {
   CommandsData,
   EditFormat,
   EnvironmentVariable,
+  EventScopeFilter,
   ExtensionUIRefreshData,
   TaskStateDefinition,
   FileEdit,
@@ -149,13 +150,6 @@ interface ListenerEntry<T> {
   baseDir?: string;
   taskId?: string;
   taskDir?: string;
-}
-
-interface EventScopeFilter {
-  all?: boolean;
-  baseDirs?: string[];
-  tasks?: Array<{ baseDir?: string; taskId: string }>;
-  taskDirs?: Array<{ baseDir?: string; taskDir: string }>;
 }
 
 class UnsupportedError extends Error {
@@ -359,6 +353,8 @@ export class BrowserApi implements ApplicationAPI {
           hasGlobal = true;
           break;
         }
+        // Listener registrations scope by either taskId or taskDir (mutually exclusive);
+        // taskId takes precedence if both were ever provided.
         if (entry.taskId) {
           const key = `${entry.baseDir ?? ''}\0${entry.taskId}`;
           tasks.set(key, entry.baseDir ? { baseDir: entry.baseDir, taskId: entry.taskId } : { taskId: entry.taskId });

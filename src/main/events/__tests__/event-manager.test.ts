@@ -160,4 +160,32 @@ describe('EventManager scoped connector subscriptions', () => {
     manager.sendResponseChunk({ messageId: 'm1', baseDir: '/proj-a', taskId: 'task-99', chunk: 'deliver' });
     expect(socket.emit).toHaveBeenCalledTimes(1);
   });
+
+  it('intersects legacy baseDirs and eventScopes when both are provided', () => {
+    const manager = new EventManager();
+    const socket = createSocket('combined-socket');
+
+    manager.subscribe(socket as any, {
+      eventTypes: ['response-chunk'],
+      baseDirs: ['/proj-a'],
+      eventScopes: {
+        'response-chunk': {
+          tasks: [
+            { baseDir: '/proj-a', taskId: 'task-1' },
+            { baseDir: '/proj-b', taskId: 'task-1' },
+          ],
+        },
+      },
+    });
+
+    // Blocked by connector-level baseDirs even though task scope includes /proj-b
+    manager.sendResponseChunk({ messageId: 'm1', baseDir: '/proj-b', taskId: 'task-1', chunk: 'skip-dir' });
+    // Blocked by eventScopes even though connector-level baseDirs includes /proj-a
+    manager.sendResponseChunk({ messageId: 'm1', baseDir: '/proj-a', taskId: 'task-2', chunk: 'skip-task' });
+    expect(socket.emit).not.toHaveBeenCalled();
+
+    // Matches both baseDirs and eventScopes
+    manager.sendResponseChunk({ messageId: 'm1', baseDir: '/proj-a', taskId: 'task-1', chunk: 'deliver' });
+    expect(socket.emit).toHaveBeenCalledTimes(1);
+  });
 });

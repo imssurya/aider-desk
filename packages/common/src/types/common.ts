@@ -1482,3 +1482,17 @@ export interface SkillsUpdatedData {
   taskId: string;
   skills: SkillDefinition[];
 }
+
+/**
+ * Per-event-type Socket.IO subscription scope filter.
+ *
+ * - Set `all: true` to receive all events of this type regardless of project/task.
+ * - Omit the event type from `eventScopes` to fall back to connector-level `baseDirs` (or unfiltered delivery).
+ * - An empty object `{}` matches nothing (all events for that type are dropped).
+ */
+export interface EventScopeFilter {
+  all?: boolean;
+  baseDirs?: string[];
+  tasks?: Array<{ baseDir?: string; taskId: string }>;
+  taskDirs?: Array<{ baseDir?: string; taskDir: string }>;
+}

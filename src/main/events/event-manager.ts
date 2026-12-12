@@ -47,10 +47,10 @@ import {
   ModalOverlayUrlData,
   InputPromptData,
   ContextInfoData,
+  EventScopeFilter,
 } from '@common/types';
 
 import type { WindowManager } from '@/window-manager';
-import type { EventScopeFilter } from '@/messages';
 
 import logger from '@/logger';
 
@@ -610,6 +610,9 @@ export class EventManager {
       return true;
     }
 
+    // Missing payload fields (baseDir/taskId/taskDir) match open to mirror BrowserApi's
+    // client-side listener filtering and allow global invalidation payloads through.
+    // Readonly session isolation is enforced separately by connector.baseDirs (fail-closed).
     const payload = data && typeof data === 'object' ? (data as { baseDir?: string; projectDir?: string; taskId?: string; taskDir?: string }) : undefined;
     const eventBaseDir = payload?.baseDir ?? payload?.projectDir;
     const eventTaskId = payload?.taskId;
