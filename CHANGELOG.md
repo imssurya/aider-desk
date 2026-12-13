@@ -1,6 +1,6 @@
 # Changelog
 
-## [UNRELEASED]
+## [0.96.0]
 
 - fixed AI_MissingToolResultsError after smart compaction
 - fixed git branch info being lost after a task was auto-unloaded
