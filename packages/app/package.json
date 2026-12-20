@@ -1,6 +1,6 @@
 {
   "name": "@aiderdesk/aiderdesk",
-  "version": "0.96.0",
+  "version": "0.97.0",
   "description": "AiderDesk - AI-Powered Development Platform",
   "bin": {
     "aiderdesk": "./bin/aiderdesk.js"
@@ -54,7 +54,7 @@
     "@ai-sdk/openai": "4.0.136",
     "@ai-sdk/openai-compatible": "3.0.106",
     "@ai-sdk/otel": "1.0.198",
-    "@aiderdesk/extensions": "0.46.0",
+    "@aiderdesk/extensions": "0.47.0",
     "@aws-sdk/client-bedrock": "3.1059.0",
     "@aws-sdk/credential-providers": "3.1059.0",
     "@dotenvx/dotenvx": "1.52.0",
@@ -128,6 +128,11 @@
     "node-abi": "4.43.0",
     "@tailwindcss/typography": {
       "postcss-selector-parser": "6.1.5"
+    },
+    "css-what": "8.1.0",
+    "katex": "0.18.11",
+    "electron-updater": {
+      "semver": "7.8.6"
     }
   }
 }
