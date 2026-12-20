@@ -1,6 +1,6 @@
 # Changelog
 
-## [UNRELEASED]
+## [0.97.0]
 
 - added configurable Bind Address for the REST API server (overridable via `AIDER_DESK_HOST`) with live rebinding on start/stop, loopback-only binding while stopped, and persisting edited server settings when starting
 - fixed unauthenticated Socket.IO access bypassing server enabled state, Basic Auth and connector token checks, and switched secret comparisons to timing-safe equality
