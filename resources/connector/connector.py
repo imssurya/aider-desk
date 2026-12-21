@@ -431,6 +431,9 @@ class PromptExecutor:
       # Add diff if there was a commit
       commits = f"{coder.last_aider_commit_hash}~1"
       if coder.repo:
+        if not coder.repo.repo.commit(coder.last_aider_commit_hash).parents:
+          # root commit: diff against git's empty tree
+          commits = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
         diff = coder.repo.diff_commits(
           coder.pretty,
           commits,
