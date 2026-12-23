@@ -18,9 +18,10 @@ vi.mock('os-name', () => ({
 }));
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ProjectData } from '@common/types';
 
 // Import after mocks are set up
-import { addProjectsFromEnv } from '../runner';
+import { addProjectsFromEnv, startReadonlyProjects } from '../runner';
 
 // Import mocked modules
 import logger from '@/logger';
@@ -28,6 +29,7 @@ import { getDefaultProjectSettings } from '@/utils';
 import { ModelManager } from '@/models';
 import { AgentProfileManager } from '@/agent';
 import { Store } from '@/store';
+import { ProjectManager } from '@/project';
 
 describe('addProjectsFromEnv', () => {
   let mockStore: Partial<Store>;
@@ -249,5 +251,31 @@ describe('addProjectsFromEnv', () => {
     expect(updatedProjects[0].active).toBe(false);
     expect(updatedProjects[1].active).toBe(true);
     expect(logger.info).toHaveBeenCalledWith(expect.stringContaining('Overridden open projects with 2 project(s) from AIDER_DESK_PROJECTS'));
+  });
+});
+
+describe('startReadonlyProjects', () => {
+  const unavailable = new Error('Project folder is not available: /missing');
+  const startProject = vi.fn(async (baseDir: string) => {
+    if (baseDir === '/missing') {
+      throw unavailable;
+    }
+  });
+  const projectManager = { startProject } as unknown as ProjectManager;
+  const toProjects = (...baseDirs: string[]) => baseDirs.map((baseDir) => ({ baseDir })) as ProjectData[];
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('starts the other projects when one folder is missing', async () => {
+    await startReadonlyProjects(toProjects('/missing', '/healthy'), projectManager);
+
+    expect(startProject).toHaveBeenCalledWith('/healthy');
+    expect(logger.error).toHaveBeenCalledExactlyOnceWith('Failed to start project', { baseDir: '/missing', error: unavailable });
+  });
+
+  it('fails when no project could be started', async () => {
+    await expect(startReadonlyProjects(toProjects('/missing'), projectManager)).rejects.toBe(unavailable);
   });
 });

@@ -23,6 +23,7 @@ vi.mock('@/utils/atomic-write');
 vi.mock('@/project/migrations');
 vi.mock('fs/promises', () => {
   const mockFs = {
+    access: vi.fn().mockResolvedValue(undefined),
     stat: vi.fn().mockResolvedValue({}),
     readdir: vi.fn().mockResolvedValue([]),
     mkdir: vi.fn().mockResolvedValue(undefined),

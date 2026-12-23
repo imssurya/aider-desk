@@ -89,6 +89,7 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
   const archivedTasksRequestedRef = useRef(false);
   const hasActivatedTaskRef = useRef(false);
   const startupAppliedRef = useRef(false);
+  const initFailedRef = useRef(false);
   const activeTask = activeTaskId ? optimisticTasks.find((task) => task.id === activeTaskId) : null;
   const activeTaskFiles = useTaskAllFiles(activeTask ? getTaskDir(activeTask) : undefined);
   const editorOpenFiles = useFileEditorStore((state) => state.projectsMap.get(projectDir)?.openFiles ?? []);
@@ -327,6 +328,7 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
     const initProject = async () => {
       try {
         // Start project
+        initFailedRef.current = false;
         setStarting(true);
         await api.startProject(projectDir);
         setStarting(false);
@@ -352,6 +354,9 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('Failed to load tasks:', error);
+        initFailedRef.current = true;
+        setStarting(false);
+        setTasksLoading(false);
         showErrorNotification(error instanceof Error ? error.message : String(error));
       }
     };
@@ -417,7 +422,7 @@ export const ProjectView = ({ projectDir, isProjectActive = false, initialTaskId
   // activated, then the configured startup mode is applied once (also serving as a self-healing
   // fallback if the startup race was lost or task creation failed).
   useEffect(() => {
-    if (!isProjectActive || starting || tasksLoading || hasActivatedTaskRef.current || startupAppliedRef.current) {
+    if (!isProjectActive || starting || tasksLoading || initFailedRef.current || hasActivatedTaskRef.current || startupAppliedRef.current) {
       return;
     }
     startupAppliedRef.current = true;

@@ -209,6 +209,54 @@ describe('ProjectView', () => {
     });
   });
 
+  it('stops showing the startup overlay when the project cannot be started', async () => {
+    mockApi.startProject.mockRejectedValueOnce(new Error('Project folder is not available: /mock/project'));
+
+    render(<ProjectView projectDir={projectDir} isProjectActive={true} />);
+
+    expect(screen.getByText('common.startingUp')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText('common.startingUp')).not.toBeInTheDocument();
+    });
+    expect(mockApi.getTasks).not.toHaveBeenCalled();
+    expect(mockApi.createNewTask).not.toHaveBeenCalled();
+  });
+
+  it('runs the normal startup when the project is opened again after a failed start', async () => {
+    mockApi.startProject.mockRejectedValueOnce(new Error('Project folder is not available: /mock/project'));
+    const view = render(<ProjectView projectDir={projectDir} isProjectActive={true} />);
+    await waitFor(() => {
+      expect(screen.queryByText('common.startingUp')).not.toBeInTheDocument();
+    });
+    view.unmount();
+
+    render(<ProjectView projectDir={projectDir} isProjectActive={true} />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('task-view')).toBeInTheDocument();
+    });
+  });
+
+  it('applies the startup mode on activation when a background project starts on a later attempt', async () => {
+    mockApi.startProject.mockRejectedValueOnce(new Error('Project folder is not available: /mock/project'));
+    const view = render(<ProjectView projectDir={projectDir} isProjectActive={false} />);
+    await waitFor(() => {
+      expect(screen.queryByText('common.startingUp')).not.toBeInTheDocument();
+    });
+    vi.mocked(useApi).mockReturnValue({ ...mockApi });
+    view.rerender(<ProjectView projectDir={projectDir} isProjectActive={false} />);
+    await waitFor(() => {
+      expect(mockApi.getTasks).toHaveBeenCalled();
+    });
+    expect(screen.queryByTestId('task-view')).not.toBeInTheDocument();
+
+    view.rerender(<ProjectView projectDir={projectDir} isProjectActive={true} />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('task-view')).toBeInTheDocument();
+    });
+  });
+
   it('keeps the submitted task in progress until a backend event reconciles its state', async () => {
     const task = { id: 'task-1', name: 'Task 1', state: DefaultTaskState.Todo } as TaskData;
     mockApi.getTasks.mockResolvedValue([task]);

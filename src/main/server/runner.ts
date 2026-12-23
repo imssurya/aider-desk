@@ -9,6 +9,7 @@ import { AIDER_DESK_DATA_DIR, READONLY_MODE, SERVER_PORT } from '@/constants';
 import { getDefaultProjectSettings } from '@/utils';
 import { ModelManager } from '@/models';
 import { AgentProfileManager } from '@/agent';
+import { ProjectManager } from '@/project';
 
 export const addProjectsFromEnv = async (store: Store, modelManager: ModelManager, agentProfileManager: AgentProfileManager): Promise<boolean> => {
   const aiderDeskProjectsEnv = process.env.AIDER_DESK_PROJECTS;
@@ -80,6 +81,20 @@ export const addProjectsFromEnv = async (store: Store, modelManager: ModelManage
   return false;
 };
 
+export const startReadonlyProjects = async (projects: ProjectData[], projectManager: ProjectManager): Promise<void> => {
+  const results = await Promise.allSettled(projects.map((project) => projectManager.startProject(project.baseDir)));
+  const errors: unknown[] = [];
+  results.forEach((result, index) => {
+    if (result.status === 'rejected') {
+      errors.push(result.reason);
+      logger.error('Failed to start project', { baseDir: projects[index].baseDir, error: result.reason });
+    }
+  });
+  if (errors.length > 0 && errors.length === projects.length) {
+    throw errors[0];
+  }
+};
+
 const main = async (): Promise<void> => {
   // Force headless mode for node-runner
   if (!process.env.AIDER_DESK_HEADLESS) {
@@ -116,7 +131,7 @@ const main = async (): Promise<void> => {
         throw new Error('AIDER_DESK_PROJECTS must contain at least one project in readonly mode');
       }
       const projects = store.getOpenProjects();
-      await Promise.all(projects.map((project) => projectManager.startProject(project.baseDir)));
+      await startReadonlyProjects(projects, projectManager);
       serverController.setReadonlyReady();
     }
 

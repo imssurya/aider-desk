@@ -88,9 +88,22 @@ export class Project {
     return this.startPromise !== null;
   }
 
+  private async assertBaseDirAvailable(): Promise<void> {
+    try {
+      await fs.access(this.baseDir);
+    } catch (error) {
+      throw new Error(`Project folder is not available: ${this.baseDir}`, { cause: error });
+    }
+  }
+
+  private async loadTasksFromBaseDir(): Promise<void> {
+    await this.assertBaseDirAvailable();
+    await this.loadTasks();
+  }
+
   private ensureTasksLoaded(): Promise<void> {
     if (!this.tasksLoadingPromise) {
-      const loading = this.loadTasks().catch((error) => {
+      const loading = this.loadTasksFromBaseDir().catch((error) => {
         // Do not cache the failure so a later call can retry loading
         if (this.tasksLoadingPromise === loading) {
           this.tasksLoadingPromise = null;
@@ -105,6 +118,12 @@ export class Project {
   public start(): Promise<void> {
     if (!this.startPromise) {
       this.startPromise = (async () => {
+        try {
+          await this.assertBaseDirAvailable();
+        } catch (error) {
+          this.startPromise = null;
+          throw error;
+        }
         await this.customCommandManager.start();
         await this.promptsManager.watchProject(this.baseDir);
         await this.agentProfileManager.initializeForProject(this.baseDir);
@@ -171,6 +190,7 @@ export class Project {
   }
 
   public async createNewTask(params?: CreateTaskParams) {
+    await this.assertBaseDirAvailable();
     logger.info('Creating new task', {
       baseDir: this.baseDir,
       params,
